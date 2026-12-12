@@ -31,19 +31,15 @@ if 'desugaring' not in t:
     t += '\ndependencies {\n    ' + dep + '\n}\n'
 open(g, 'w').write(t)
 
-# Fix JVM target compatibility memakai compilerOptions DSL (Kotlin 2.x)
+# Fix JVM target compatibility memakai compilerOptions DSL tanpa afterEvaluate
 rb = glob.glob('android/build.gradle*')[0]
 rt = open(rb).read()
 if rb.endswith('.kts'):
     rt += '''
 subprojects {
-    afterEvaluate {
-        if (project.hasProperty("android")) {
-            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-                compilerOptions {
-                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-                }
-            }
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 }
@@ -51,13 +47,9 @@ subprojects {
 else:
     rt += '''
 subprojects {
-    afterEvaluate {
-        if (project.hasProperty("android")) {
-            tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                compilerOptions {
-                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-                }
-            }
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 }
