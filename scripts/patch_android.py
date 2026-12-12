@@ -1,4 +1,4 @@
-"""Menyiapkan folder android/ hasil 'flutter create' untuk notifikasi & sinkronisasi JVM otomatis."""
+"""Menyiapkan folder android/ hasil 'flutter create' untuk notifikasi, JVM, & compileSdk 36."""
 import glob, re
 
 p = 'android/app/src/main/AndroidManifest.xml'
@@ -31,12 +31,17 @@ if 'desugaring' not in t:
     t += '\ndependencies {\n    ' + dep + '\n}\n'
 open(g, 'w').write(t)
 
-# Otomatis samakan JVM target Kotlin dengan versi Java masing-masing plugin
+# Samakan JVM target Kotlin & paksa compileSdk 36 di semua plugin
 rb = glob.glob('android/build.gradle*')[0]
 rt = open(rb).read()
 if rb.endswith('.kts'):
     rt += '''
 subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.gradle.LibraryExtension> {
+            compileSdk = 36
+        }
+    }
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         val javaTask = project.tasks.withType<JavaCompile>().firstOrNull()
         val targetVer = javaTask?.targetCompatibility ?: "17"
@@ -49,6 +54,11 @@ subprojects {
 else:
     rt += '''
 subprojects {
+    plugins.withId("com.android.library") {
+        android {
+            compileSdkVersion 36
+        }
+    }
     tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
         def javaTask = project.tasks.withType(JavaCompile).find()
         def targetVer = javaTask ? javaTask.targetCompatibility : "17"
