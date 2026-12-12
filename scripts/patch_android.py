@@ -31,7 +31,7 @@ if 'desugaring' not in t:
     t += '\ndependencies {\n    ' + dep + '\n}\n'
 open(g, 'w').write(t)
 
-# Fix JVM target compatibility (Java 17 vs Kotlin 1.8)
+# Fix JVM target compatibility memakai compilerOptions DSL (Kotlin 2.x)
 rb = glob.glob('android/build.gradle*')[0]
 rt = open(rb).read()
 if rb.endswith('.kts'):
@@ -40,8 +40,8 @@ subprojects {
     afterEvaluate {
         if (project.hasProperty("android")) {
             tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-                kotlinOptions {
-                    jvmTarget = "17"
+                compilerOptions {
+                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
                 }
             }
         }
@@ -54,8 +54,8 @@ subprojects {
     afterEvaluate {
         if (project.hasProperty("android")) {
             tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                kotlinOptions {
-                    jvmTarget = "17"
+                compilerOptions {
+                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
                 }
             }
         }
