@@ -31,17 +31,18 @@ if 'desugaring' not in t:
     t += '\ndependencies {\n    ' + dep + '\n}\n'
 open(g, 'w').write(t)
 
-# Samakan JVM target Kotlin & paksa compileSdk 36 di semua plugin
+# Timpa compileSdk = 36 paling akhir & samakan JVM target Kotlin
 rb = glob.glob('android/build.gradle*')[0]
 rt = open(rb).read()
 if rb.endswith('.kts'):
     rt += '''
-subprojects {
-    plugins.withId("com.android.library") {
-        extensions.configure<com.android.build.gradle.LibraryExtension> {
-            compileSdk = 36
-        }
+gradle.projectsEvaluated {
+    subprojects {
+        extensions.findByType(com.android.build.gradle.BaseExtension::class.java)?.compileSdkVersion(36)
     }
+}
+
+subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         val javaTask = project.tasks.withType<JavaCompile>().firstOrNull()
         val targetVer = javaTask?.targetCompatibility ?: "17"
@@ -53,12 +54,15 @@ subprojects {
 '''
 else:
     rt += '''
-subprojects {
-    plugins.withId("com.android.library") {
-        android {
-            compileSdkVersion 36
+gradle.projectsEvaluated {
+    subprojects {
+        if (project.hasProperty("android")) {
+            android.compileSdkVersion 36
         }
     }
+}
+
+subprojects {
     tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
         def javaTask = project.tasks.withType(JavaCompile).find()
         def targetVer = javaTask ? javaTask.targetCompatibility : "17"
