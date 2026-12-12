@@ -1,4 +1,4 @@
-"""Menyiapkan folder android/ hasil 'flutter create' untuk notifikasi (manifest + desugaring) & JVM 17."""
+"""Menyiapkan folder android/ hasil 'flutter create' untuk notifikasi (manifest + desugaring) & JVM 11."""
 import glob, re
 
 p = 'android/app/src/main/AndroidManifest.xml'
@@ -31,19 +31,15 @@ if 'desugaring' not in t:
     t += '\ndependencies {\n    ' + dep + '\n}\n'
 open(g, 'w').write(t)
 
-# Samakan JavaCompile dan KotlinCompile ke JVM 17 di semua subproyek
+# Samakan KotlinCompile ke JVM 11 mengikuti pengaturan Java bawaan plugin
 rb = glob.glob('android/build.gradle*')[0]
 rt = open(rb).read()
 if rb.endswith('.kts'):
     rt += '''
 subprojects {
-    tasks.withType<JavaCompile>().configureEach {
-        sourceCompatibility = JavaVersion.VERSION_17.toString()
-        targetCompatibility = JavaVersion.VERSION_17.toString()
-    }
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
         }
     }
 }
@@ -51,13 +47,9 @@ subprojects {
 else:
     rt += '''
 subprojects {
-    tasks.withType(JavaCompile).configureEach {
-        sourceCompatibility = JavaVersion.VERSION_17.toString()
-        targetCompatibility = JavaVersion.VERSION_17.toString()
-    }
     tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
         }
     }
 }
